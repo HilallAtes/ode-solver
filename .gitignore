@@ -1,0 +1,19 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.pytest_cache/
+
+# Sanal ortam ve gizli bilgiler
+.venv/
+.env
+
+# Editör
+.vscode/
+.idea/
+
+# Yerel dosyalar: eski sürüm ve ders notları
+/eski/
+*.pdf

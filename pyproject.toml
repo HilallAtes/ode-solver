@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=64"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "ode-solver"
+version = "1.0.0"
+description = "Birinci mertebe diferansiyel denklemleri adım adım çözen program"
+readme = "README.md"
+requires-python = ">=3.10"
+authors = [{ name = "Hilal Ates" }]
+dependencies = [
+    "matplotlib>=3.5",
+    "numpy>=1.22",
+    "sympy>=1.12",
+]
+
+[project.optional-dependencies]
+ai = ["anthropic>=2.0"]
+dev = ["pytest>=8.0", "pytest-xdist>=3.5"]
+
+[project.scripts]
+ode-solver = "ode_solver.__main__:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
