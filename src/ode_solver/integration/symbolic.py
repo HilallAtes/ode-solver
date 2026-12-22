@@ -10,27 +10,33 @@ from sympy.integrals.manualintegrate import manualintegrate
 from ..timeout import run_with_timeout
 from .verify import is_antiderivative
 
-SINGLE_ATTEMPT_LIMIT = 15  # saniye
+QUICK_ATTEMPT_LIMIT = 3  # saniye
+SINGLE_ATTEMPT_LIMIT = 15
 MAX_SUBSTITUTIONS = 12
 
 
 def integrate_symbolically(expression, variable):
     """İntegrali döndürür, hiçbir yol işe yaramazsa ``None``."""
+    if expression == 0:
+        return sp.Integer(0)
     # İç içe kesirler SymPy'yi çok yavaşlatıyor, önce tek kesre indir.
     if expression.is_rational_function(variable):
         expression = run_with_timeout(lambda: sp.cancel(expression), 3) or expression
 
-    result = _integrate(expression, variable, SINGLE_ATTEMPT_LIMIT)
+    # Kısmi integrasyon sorularını adım adım yöntem çok daha hızlı alıyor; bu
+    # yüzden sympy.integrate'e uzun süre vermeden önce ona sıra gelir.
+    result = (
+        _integrate(expression, variable, QUICK_ATTEMPT_LIMIT)
+        or _integrate_manually(expression, variable)
+        or _integrate_by_substitution(expression, variable)
+        or _integrate(expression, variable, SINGLE_ATTEMPT_LIMIT)
+    )
     if result is not None:
         if result.has(sp.I) and not expression.has(sp.I):
             return _to_real_form(result, expression, variable)
         return result
 
-    return (
-        _integrate_manually(expression, variable)
-        or _integrate_by_substitution(expression, variable)
-        or _integrate_rewritten(expression, variable)
-    )
+    return _integrate_rewritten(expression, variable)
 
 
 def _completed(result):
@@ -114,6 +120,8 @@ def _to_real_form(result, expression, variable):
     real_result = result.xreplace(real_symbols)
 
     attempts = (
+        # Basit kesirlere ayrılmış hali adım adım çok daha hızlı alınıyor.
+        lambda: manualintegrate(sp.apart(expression, variable), variable),
         lambda: manualintegrate(expression, variable),
         lambda: result.rewrite(sp.atan),
         lambda: sp.simplify(result),

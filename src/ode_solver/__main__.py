@@ -6,7 +6,7 @@ import sys
 
 def main():
     parser = argparse.ArgumentParser(
-        prog="ode-solver", description="Birinci mertebe diferansiyel denklem çözücü"
+        prog="ode-solver", description="Diferansiyel denklem çözücü"
     )
     parser.add_argument("--cli", action="store_true", help="pencere yerine terminalde çalış")
     parser.add_argument("--plot", metavar="DOSYA", help="terminalde grafiği bu dosyaya kaydet")

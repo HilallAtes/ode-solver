@@ -7,8 +7,7 @@ nasıl yazması gerektiğini söyleriz.
 import re
 
 from ..errors import ParseError
-from ..symbols import x, y
-from .vocabulary import DX, DY, FUNCTION_PATTERN, Y_PRIME
+from .vocabulary import FUNCTION_PATTERN, KNOWN_SYMBOLS
 
 
 def check_parentheses(text):
@@ -77,8 +76,8 @@ def check_powers_and_arguments(text):
 
 
 def check_symbols(expression):
-    """x ve y dışında bir harf kaldıysa hata verir."""
-    unknown = expression.free_symbols - {x, y, Y_PRIME, DX, DY}
+    """Tanınmayan bir harf kaldıysa hata verir."""
+    unknown = expression.free_symbols - KNOWN_SYMBOLS
     if not unknown:
         return
     names = sorted(str(symbol) for symbol in unknown)
@@ -87,6 +86,6 @@ def check_symbols(expression):
     if names == ["d"]:
         raise ParseError("dx ya da dy'yi y' ile birlikte kullanma.")
     raise ParseError(
-        f"Tanınmayan harf(ler): {', '.join(names)}. Sadece x ve y kullan; "
-        "fonksiyonları parantezle yaz, örnek: arctan(x)"
+        f"Tanınmayan harf(ler): {', '.join(names)}. Değişkenler dışında "
+        "sadece k sabiti kullanılabilir; fonksiyonları parantezle yaz, örnek: arctan(x)"
     )

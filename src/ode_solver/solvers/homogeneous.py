@@ -16,8 +16,7 @@ def solve_homogeneous(ode, steps):
     slope = ode.slope
     steps.append(f"y' = {slope}")
 
-    scaled = slope.subs({x: scale * x, y: scale * y}, simultaneous=True)
-    if sp.simplify(scaled - slope) != 0:
+    if not is_homogeneous(slope):
         raise MethodNotApplicableError("Homojen değil: f(λx, λy) = f(x, y) sağlanmıyor.")
 
     reduced = sp.simplify(slope.subs(y, u * x))
@@ -26,3 +25,8 @@ def solve_homogeneous(ode, steps):
     # u + x u' = F(u)  ->  u' = (F(u) - u) / x
     solution = separate_and_integrate(sp.cancel((reduced - u) / x), x, u, steps)
     return solution.subs(u, y / x)
+
+
+def is_homogeneous(slope):
+    scaled = slope.subs({x: scale * x, y: scale * y}, simultaneous=True)
+    return sp.simplify(scaled - slope) == 0

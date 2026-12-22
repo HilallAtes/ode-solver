@@ -2,10 +2,14 @@
 
 import sympy as sp
 
-from ..symbols import x, y
+from ..symbols import k, x, y
 
-# Sadece okuma sırasında kullanılan yer tutucular: y', dx ve dy.
+MAX_ORDER = 9
+
+# Sadece okuma sırasında kullanılan yer tutucular: türevler, D operatörü, dx ve dy.
 Y_PRIME = sp.Symbol("Yp")
+HIGHER_DERIVATIVES = {n: sp.Symbol(f"Y{n}") for n in range(2, MAX_ORDER + 1)}
+OPERATOR = sp.Symbol("DOP")
 DX = sp.Symbol("DX")
 DY = sp.Symbol("DY")
 
@@ -37,9 +41,14 @@ NAMESPACE = {
     **FUNCTIONS,
     "x": x,
     "y": y,
+    "k": k,
     "e": sp.E,
     "pi": sp.pi,
     "Yp": Y_PRIME,
     "DX": DX,
     "DY": DY,
+    "DOP": OPERATOR,
+    **{str(symbol): symbol for symbol in HIGHER_DERIVATIVES.values()},
 }
+
+KNOWN_SYMBOLS = {x, y, k, Y_PRIME, OPERATOR, DX, DY, *HIGHER_DERIVATIVES.values()}

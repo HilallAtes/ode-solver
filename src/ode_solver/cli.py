@@ -1,10 +1,12 @@
 """Terminal arayüzü."""
 
-import sympy as sp
-
-from .errors import ParseError, SolverError
-from .parsing import parse_equation
+from .applications import solve_problem
+from .errors import OdeSolverError, SolverError
+from .parsing import parse_equation, parse_known_solution
+from .report import format_failure, format_solution
 from .solvers import Method, solve
+
+PROBLEM_MENU = "Artma-azalma / sıcaklık problemi"
 
 
 def run(plot_path=None):
@@ -12,46 +14,53 @@ def run(plot_path=None):
 
     Başarılıysa 0, değilse 1 döndürür.
     """
-    method = _ask_method()
-    if method is None:
+    methods = list(Method)
+    for number, label in enumerate([*(m.value for m in methods), PROBLEM_MENU], start=1):
+        print(f"{number} - {label}")
+    choice = input("Seçim: ").strip()
+    if not choice.isdecimal() or not 1 <= int(choice) <= len(methods) + 1:
         print("Geçersiz seçim.")
         return 1
 
     try:
-        ode = parse_equation(input("Denklem (örnek: y' = -y*cosx): "))
-        solution = solve(ode, method)
-    except ParseError as error:
+        if int(choice) > len(methods):
+            _run_problem()
+        else:
+            return _run_equation(methods[int(choice) - 1], plot_path)
+    except OdeSolverError as error:
         print(f"Girdi anlaşılamadı: {error}")
         return 1
-    except SolverError as error:
-        print("\n".join(error.steps))
-        print(error)
-        return 1
+    return 0
 
-    _print_solution(solution)
+
+def _run_equation(method, plot_path):
+    ode = parse_equation(input("Denklem (örnek: y' = -y*cosx, y(0) = 1): "))
+    known = None
+    if method is Method.REDUCTION_OF_ORDER:
+        known = parse_known_solution(input("Bilinen çözüm y₁ (bilmiyorsan boş bırak): "))
+    try:
+        solution = solve(ode, method, known)
+    except SolverError as error:
+        print(format_failure(error, ode))
+        return 1
+    print(format_solution(solution))
     if plot_path:
         _save_plot(solution, plot_path)
     return 0
 
 
-def _ask_method():
-    methods = list(Method)
-    for number, method in enumerate(methods, start=1):
-        print(f"{number} - {method.value}")
-    choice = input("Seçim: ").strip()
-    if choice.isdecimal() and 1 <= int(choice) <= len(methods):
-        return methods[int(choice) - 1]
-    return None
-
-
-def _print_solution(solution):
-    print("\n".join(solution.steps))
-    print("\nGENEL ÇÖZÜM:")
-    print(sp.pretty(solution.implicit))
-    if solution.explicit:
-        print("\nAÇIK HALİ:")
-        for equation in solution.explicit:
-            print(sp.pretty(equation))
+def _run_problem():
+    answers = {
+        "initial": input("Başlangıç değeri (örnek: 20.000): "),
+        "ambient": input("Ortam sıcaklığı (sıcaklık problemi değilse boş bırak): "),
+        "rate": input("k oranı (örnek: %5, bilinmiyorsa boş bırak): "),
+    }
+    if not answers["rate"].strip():
+        answers["known_time"] = input("İkinci ölçümün zamanı: ")
+        answers["known_value"] = input("İkinci ölçümün değeri: ")
+    answers["ask_time"] = input("Hangi andaki değer soruluyor? (yoksa boş): ")
+    answers["ask_value"] = input("Hangi değere ulaşma süresi soruluyor? (yoksa boş): ")
+    print("\n".join(solve_problem(**answers)[1]))
 
 
 def _save_plot(solution, path):

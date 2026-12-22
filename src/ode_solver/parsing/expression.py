@@ -53,7 +53,7 @@ def parse_expression(text):
     text = re.sub(r"(?<!\d)\.(?!\d)", "*", text)
     check_parentheses(text)
     if "," in text:
-        raise ParseError("Virgül anlaşılmadı. Ondalık için 0.5 yaz; başlangıç koşulu yazma.")
+        raise ParseError("Virgül anlaşılmadı. Ondalık için 0.5 yaz.")
 
     # tan^-1(x) -> arctan(x)
     text = re.sub(r"(sin|cos|tan)\s*\^\s*\(?\s*-\s*1\s*\)?", r"arc\1", text)

@@ -11,34 +11,37 @@ from ..symbols import C, x, y
 from ..timeout import run_with_timeout
 
 MAX_SOLUTIONS = 2
+# 3. derece kök formülü gibi okunamayacak kadar uzun sonuçlar gösterilmez.
+MAX_LENGTH = 110
 
 
 def solve_for_y(implicit, slope):
     """Doğrulanmış açık çözümlerin listesini döndürür.
 
-    Çözüm zaten açıksa ya da sade bir açık biçim yoksa liste boştur.
+    Sade bir açık biçim yoksa liste boştur.
     """
-    if implicit.lhs == y:
-        return []
-
     roots = run_with_timeout(lambda: sp.solve(implicit, y), 5) or []
     # Sanal kökleri ve derste geçmeyen biçimleri gösterme; genel çözüm yeterli.
-    roots = [root for root in roots if not root.has(sp.I, sp.LambertW, sp.Piecewise)]
+    roots = [
+        root for root in roots
+        if not root.has(sp.I, sp.LambertW, sp.Piecewise) and len(str(root)) <= MAX_LENGTH
+    ]
 
     solutions = []
     for root in roots[:MAX_SOLUTIONS]:
         for form in (tidy(root), root):
-            if _satisfies(form, slope):
+            if satisfies(form, slope):
                 solutions.append(sp.Eq(y, form))
                 break
     return solutions
 
 
-def _satisfies(solution, slope):
+def satisfies(solution, slope, x_range=(0.3, 1.5)):
+    """``y = solution`` verilen aralıkta ``y' = slope`` denklemini sağlıyor mu?"""
     residual = sp.diff(solution, x) - slope.subs(y, solution)
-    return vanishes_numerically(
-        residual, {x: (0.3, 1.5), C: (1.5, 3.0)}, samples=6, required=3
-    )
+    ranges = {symbol: (0.5, 2.0) for symbol in residual.free_symbols}
+    ranges.update({x: x_range, C: (1.5, 3.0)})
+    return vanishes_numerically(residual, ranges, samples=6, required=3)
 
 
 def tidy(expression):

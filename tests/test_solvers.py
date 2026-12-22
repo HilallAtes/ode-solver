@@ -7,13 +7,22 @@ from ode_solver import (
     IntegrationError,
     Method,
     MethodNotApplicableError,
+    SolverError,
     parse_equation,
+    parse_known_solution,
     solve,
+    suitable_methods,
 )
 from ode_solver.numeric import vanishes_numerically
-from ode_solver.symbols import C, x, y
+from ode_solver.solvers.constant_coefficient import as_linear
+from ode_solver.symbols import C, integration_constants, k, x, y
 
-from .data.questions import QUESTIONS
+from .data.questions import (
+    CONSTANT_COEFFICIENT,
+    INITIAL_VALUE,
+    QUESTIONS,
+    REDUCTION_OF_ORDER,
+)
 
 CASES = [
     pytest.param(method, text, id=f"{method.name.lower()}: {text}")
@@ -35,7 +44,7 @@ def test_solution_satisfies_equation(method, text):
     slope = solution.ode.slope
 
     # Genel çözüm C = G(x, y) yazılınca G'nin toplam türevi sıfır olmalı.
-    constant = sp.solve(solution.implicit, C)[0]
+    constant = sp.solve(solution.general, C)[0]
     total_derivative = sp.diff(constant, x) + sp.diff(constant, y) * slope
     assert is_zero(
         total_derivative, {x: (0.3, 1.4), y: (0.3, 2)}, {x: (0.3, 1.4), y: (-2, -0.3)}
@@ -93,3 +102,81 @@ def test_repeated_constant_is_not_simplified_separately():
     solution = solve(parse_equation("2xy dx + (y^2 - x^2)dy = 0"), Method.INTEGRATING_FACTOR)
     root = sp.sqrt(C**2 - 4 * x**2) / 2
     assert {equation.rhs for equation in solution.explicit} == {C / 2 - root, C / 2 + root}
+
+
+def assert_solves_linear(solution, tolerance=1e-7):
+    ode = as_linear(solution.ode)
+    function = solution.general.rhs
+    residual = ode.apply(function) - ode.rhs
+    ranges = {symbol: (0.3, 1.2) for symbol in residual.free_symbols}
+    assert sp.simplify(residual) == 0 or vanishes_numerically(residual, ranges, tolerance)
+
+    # Genel çözümde mertebe kadar bağımsız sabit olmalı.
+    basis = [sp.diff(function, constant) for constant in integration_constants(ode.order)]
+    wronskian = sp.Matrix(ode.order, ode.order, lambda i, j: sp.diff(basis[j], x, i))
+    assert abs(sp.N(wronskian.subs({x: 0.7, k: 1}).det())) > 1e-9
+
+
+@pytest.mark.parametrize("text", CONSTANT_COEFFICIENT)
+def test_constant_coefficient_solution(text):
+    # y''' + y' + y = 0 gibi kökleri yaklaşık yazılanlar için tolerans geniş.
+    assert_solves_linear(solve(parse_equation(text), Method.CONSTANT_COEFFICIENT), 1e-4)
+
+
+@pytest.mark.parametrize("text, known", REDUCTION_OF_ORDER)
+def test_reduction_of_order_solution(text, known):
+    known = parse_known_solution(known)
+    assert_solves_linear(solve(parse_equation(text), Method.REDUCTION_OF_ORDER, known))
+
+
+def test_wrong_known_solution_is_rejected():
+    with pytest.raises(MethodNotApplicableError, match="y₁"):
+        solve(parse_equation("y'' - y = 0"), Method.REDUCTION_OF_ORDER, x)
+
+
+@pytest.mark.parametrize("text", ["y'' + y = tanx", "x^2 y'' + y = 0"])
+def test_undetermined_coefficients_limits_are_reported(text):
+    with pytest.raises(MethodNotApplicableError):
+        solve(parse_equation(text), Method.CONSTANT_COEFFICIENT)
+
+
+@pytest.mark.parametrize("method, text, expected", INITIAL_VALUE)
+def test_initial_value_solution(method, text, expected):
+    particular = solve(parse_equation(text), method).particular
+    difference = particular.rhs - sp.sympify(expected, locals={"x": x, "k": k})
+    assert particular.lhs == y
+    assert sp.simplify(difference) == 0 or vanishes_numerically(
+        difference, {symbol: (0.1, 0.4) for symbol in difference.free_symbols}
+    )
+
+
+def test_initial_value_without_explicit_form():
+    ode = parse_equation("xcosx dx + (1+6y^5)dy = 0, y(pi)=0")
+    particular = solve(ode, Method.SEPARABLE).particular
+    expected = x * sp.sin(x) + sp.cos(x) + y + y**6 + 1
+    assert sp.simplify(particular.lhs - particular.rhs - expected) == 0
+
+
+def test_condition_at_undefined_point_is_reported():
+    with pytest.raises(SolverError):
+        solve(parse_equation("y' = y/x, y(0) = 1"), Method.SEPARABLE)
+
+
+def test_first_order_method_rejects_second_order_equation():
+    with pytest.raises(MethodNotApplicableError, match="2. mertebe"):
+        solve(parse_equation("y'' = y"), Method.SEPARABLE)
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("y' = x + y", {Method.LINEAR, Method.INTEGRATING_FACTOR}),
+        ("(x^2+y^2)/(2xy)", {Method.HOMOGENEOUS, Method.INTEGRATING_FACTOR}),
+        ("y dx + x dy = 0",
+         {Method.SEPARABLE, Method.LINEAR, Method.HOMOGENEOUS, Method.EXACT}),
+        ("x y'' + y = 0", {Method.REDUCTION_OF_ORDER}),
+        ("y' = (x+y)^2 + 1/x", set()),
+    ],
+)
+def test_suggests_suitable_methods(text, expected):
+    assert set(suitable_methods(parse_equation(text))) == expected

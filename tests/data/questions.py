@@ -1,4 +1,4 @@
-"""Yöntemlere göre sınav tipi sorular."""
+"""Yöntemlere göre defterden alınan ve sınav tipi sorular."""
 
 from ode_solver import Method
 
@@ -229,3 +229,76 @@ QUESTIONS = {
         "(y lny)dx + (x - lny)dy = 0",
     ],
 }
+
+# Sabit katsayılı denklemler ve belirsiz katsayılar
+CONSTANT_COEFFICIENT = [
+    "y'' - y' - 2y = 0",
+    "y'' - 5y = 0",
+    "y'' + 10y' + 21y = 0",
+    "y'' + 4y' + 5y = 0",
+    "y'' - 8y' + 16y = 0",
+    "y'' = 0",
+    "y'' - 3y' + 4y = 0",
+    "y'' - 7y' + 5y = 0",
+    "y''' - 6y'' + 11y' - 6y = 0",
+    "y^(4) - 9y'' + 20y = 0",
+    "y''' - 6y'' + 2y' + 36y = 0",
+    "y^(4) - 4y''' + 7y'' - 4y' + 6y = 0",
+    "y^(4) + 8y''' + 24y'' + 32y' + 16y = 0",
+    "y^(5) - y^(4) - 2y''' + 2y'' + y' - y = 0",
+    "y^(4) - 8y''' + 32y'' - 64y' + 64y = 0",
+    "D^4 - 6D^3 + 13D^2 - 12D + 4 = 0",
+    "y'' - y' - 2y = 4x^2",
+    "y'' - y' - 2y = e^(3x)",
+    "y'' - y' - 2y = sin2x",
+    "y'' - 6y' + 25y = 64e^(-x)",
+    "y'' = 9x^2 + 2x - 1",
+    "y' - 5y = 2e^(5x)",
+    "y''' - 6y'' + 11y' - 6y = 2xe^(-x)",
+    "y' - 5y = 3e^x - 2x + 1",
+    "y'' - 2y' + y = xe^x",
+    "y'' - 2y' + y = 3e^x",
+    "y'' - 2y' + y = xe^(2x) + 1",
+    "y' - y = sinx + cos2x",
+    "(D^2 + 3D + 2)y = x sin2x",
+    "(D^2 + 3D - 4)y = sin2x",
+    "y'' + 4y = sin^2x",
+    "y'' + y = sinx cosx",
+    "y'' - y = coshx",
+    "y'' - 2y' + 5y = e^x sin2x",
+    "y'' - 3y' = 8e^(3x) + 4sinx",
+    "y'' + 9y = x sin3x",
+    "y'' + k^2 y = 0",
+    "y''' + y' + y = 0",
+]
+
+# Mertebe indirgeme: (denklem, bilinen çözüm y1); boşsa program kendi bulmalı
+REDUCTION_OF_ORDER = [
+    ("y'' - 2/x y' + 2/x^2 y = x e^x", "x"),
+    ("(2x^2+1)y'' - 4xy' + 4y = 0", "x"),
+    ("xy'' + (1-2x)y' + (x-1)y = e^x", "e^x"),
+    ("x^2y'' - 3xy' + 4y = 0", "x^2"),
+    ("y'' - 2y' + y = 0", "e^x"),
+    ("(1-x^2)y'' - 2xy' + 2y = 0", "x"),
+    ("xy'' + (1-2x)y' + (x-1)y = e^x", ""),
+]
+
+# Başlangıç koşulu: (yöntem, denklem, beklenen y); beklenen her zaman x ile yazılı
+INITIAL_VALUE = [
+    (Method.SEPARABLE, "sinx dx + y dy = 0, y(0) = -2", "-sqrt(2*cos(x) + 2)"),
+    (Method.SEPARABLE, "y' = x√y, y(0)=1", "(x**2 + 4)**2/16"),
+    (Method.SEPARABLE, "y' = 5 ; y(0)=3", "5*x + 3"),
+    (Method.SEPARABLE, "y' = xy, y(0)=0", "0"),
+    (Method.SEPARABLE, "y' = -y/x, y(1)=-3", "-3/x"),
+    (Method.SEPARABLE, "dx/dt = x^2 - 2x + 2, x(0)=1", "tan(x) + 1"),
+    (Method.SEPARABLE, "dN/dt = 0.05N, N(0) = 20000", "20000*exp(x/20)"),
+    (Method.SEPARABLE, "dT/dt = -k(T-100), T(0)=50", "100 - 50*exp(-k*x)"),
+    (Method.SEPARABLE, "y'=cos^2(y), y(0)=pi/4", "atan(x + 1)"),
+    (Method.EXACT, "dy/dx = -2xy/(1+x^2), y(2)=-5", "-25/(x**2 + 1)"),
+    (Method.HOMOGENEOUS, "(y + sqrt(x^2+y^2))dx - x dy = 0, y(1)=0", "(x**2 - 1)/2"),
+    (Method.LINEAR, "y' - 3/x y = x^3, y(1)=4", "x**4 + 3*x**3"),
+    (Method.LINEAR, "dI/dt + 4I = 12, I(0)=0", "3 - 3*exp(-4*x)"),
+    (Method.INTEGRATING_FACTOR, "ydx - xdy = 0, y(1)=3", "3*x"),
+    (Method.CONSTANT_COEFFICIENT, "y'' + y = 0, y(0)=1 ve y'(0)=2", "cos(x) + 2*sin(x)"),
+    (Method.CONSTANT_COEFFICIENT, "y'' = 6x, y(0)=1, y'(0)=0", "x**3 + 1"),
+]

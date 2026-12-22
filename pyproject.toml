@@ -4,8 +4,8 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "ode-solver"
-version = "1.0.0"
-description = "Birinci mertebe diferansiyel denklemleri adım adım çözen program"
+version = "1.1.0"
+description = "Diferansiyel denklemleri adım adım çözen program"
 readme = "README.md"
 requires-python = ">=3.10"
 authors = [{ name = "Hilal Ates" }]

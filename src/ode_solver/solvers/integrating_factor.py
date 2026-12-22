@@ -38,6 +38,13 @@ def solve_with_integrating_factor(ode, steps):
     )
 
 
+def has_integrating_factor(ode):
+    difference = sp.diff(ode.M, y) - sp.diff(ode.N, x)
+    return any(
+        _ratio_in_v(difference, ode.M, ode.N, candidate) is not None for candidate in CANDIDATES
+    )
+
+
 def _ratio_in_v(difference, M, N, candidate):
     """``(My - Nx) / (v_x N - v_y M)`` oranını v cinsinden yazar.
 

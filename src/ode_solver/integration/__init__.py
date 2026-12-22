@@ -35,6 +35,7 @@ def integrate(expression, variable, steps):
     if result is None:
         raise IntegrationError(f"Bu integral hesaplanamadı: {label}")
 
+    result = _positive_logs(result, variable)
     if result.has(*SPECIAL_FUNCTIONS):
         steps.append(f"Not: {label} elementer değil, özel fonksiyonla yazıldı: {result}")
     elif not expression.is_polynomial(variable):
@@ -42,3 +43,16 @@ def integrate(expression, variable, steps):
         if method:
             steps.append(f"{label}:  {method}")
     return result
+
+
+def _positive_logs(result, variable):
+    """Hep negatif olan ln(cos x - 1) yerine ln(1 - cos x) yazar (ln|u| kuralı)."""
+
+    def flip(argument):
+        if argument.free_symbols == {variable}:
+            values = [argument.subs(variable, point).evalf() for point in (0.3, 0.9, 2.1, 4, 9)]
+            if all(value.is_real and value < 0 for value in values):
+                return sp.log(-argument)
+        return sp.log(argument)
+
+    return result.replace(sp.log, flip)

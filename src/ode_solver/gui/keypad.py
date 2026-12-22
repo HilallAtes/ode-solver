@@ -36,7 +36,7 @@ TEXT_ROWS = [
         [Key("x²", "^2"), Key("√", "sqrt()", 1), Key("e^", "e^()", 1)]
         + _functions("ln", "sin", "cos", "tan"),
     ),
-    (GREEN, _functions("arcsin", "arccos", "arctan", "sec")),
+    (GREEN, _functions("arcsin", "arccos", "arctan", "sec") + _plain("y''", "t", ",")),
 ]
 
 

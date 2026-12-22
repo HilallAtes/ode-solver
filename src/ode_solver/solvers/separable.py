@@ -20,6 +20,7 @@ def separate_and_integrate(slope, independent, dependent, steps):
             f"Ayrılabilir değil: {independent}'li ve {dependent}'li çarpanlara ayrılamıyor."
         )
 
-    left = integrate(sp.cancel(1 / parts[dependent]), dependent, steps)
+    # trigsimp: sin(y)/cos(y) yerine tan(y)
+    left = sp.trigsimp(integrate(sp.cancel(1 / parts[dependent]), dependent, steps))
     right = integrate(parts["coeff"] * parts[independent], independent, steps)
     return sp.Eq(left, right + C)

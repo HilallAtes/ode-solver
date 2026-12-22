@@ -9,7 +9,6 @@ ERROR = object()
 CASES = [
     # ---------- bosluklu bolme / e^.5x belirsiz ----------
     ("y' = y / 2 x", "", ERROR, ""),
-    ("y' = 1/x y", "", ERROR, ""),
     ("y' = y/sinx cosx", "", ERROR, ""),
     ("y' = e^.5x", "", ERROR, ""),
     # ---------- hesap makinesi tuslariyla yazilanlar ----------
@@ -141,11 +140,8 @@ CASES = [
     ("Y' = X*Y", "", "x*y", "buyuk harf"),
     ("y=x+y", "", ERROR, "y' yok"),
     ("dy/dx + P y = Q", "", ERROR, "P, Q bilinmiyor"),
-    ("y'' = x", "", ERROR, "ikinci derece"),
-    ("y\" = x", "", ERROR, "ikinci derece (cift tirnak)"),
     ("y'^2 = x", "", ERROR, "y' karesi"),
     ("(dy/dx)^2 = x", "", ERROR, "y' karesi"),
-    ("y' = x/y, y(0) = 1", "", ERROR, "baslangic kosulu"),
 
     # ---------- ust / us ----------
     ("y' = x²", "", "x**2", "x kare isareti"),
