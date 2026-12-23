@@ -152,5 +152,6 @@ class EquationPanel(ttk.Frame):
         first, second = self.first_entry.get(), self.second_entry.get()
         condition = self.condition_entry.get()
         if self.method is Method.REDUCTION_OF_ORDER:
-            return parse_equation(first, condition_text=condition), parse_known_solution(second)
+            ode = parse_equation(first, condition_text=condition)
+            return ode, parse_known_solution(second, ode.names)
         return parse_equation(first, second, condition), None

@@ -281,6 +281,17 @@ REDUCTION_OF_ORDER = [
     ("y'' - 2y' + y = 0", "e^x"),
     ("(1-x^2)y'' - 2xy' + 2y = 0", "x"),
     ("xy'' + (1-2x)y' + (x-1)y = e^x", ""),
+    # Hocanın sorusu: verilen x, denklemin kendisinin çözümü
+    ("y'' + (x+1) + y = 2x+1", "x"),
+    ("y'' + (x+1)y' + y = 2x+1", "x"),
+    ("y'' + (t+1)y' + y = 2t+1", "t"),
+    ("y'' + (x+1)y' + y = 0", ""),
+    ("x^2y'' - 2y = -2x", "x"),
+    ("y'' + y = e^x", "e^x/2"),
+    ("y'' - xy' + y = 0", "x"),
+    ("y'' + 4y = 4x", "x"),
+    ("y'' - 7y' + 12y = 0", ""),
+    ("xy'' + 2y' + xy = x", "1"),
 ]
 
 # Başlangıç koşulu: (yöntem, denklem, beklenen y); beklenen her zaman x ile yazılı

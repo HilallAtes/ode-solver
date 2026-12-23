@@ -15,13 +15,18 @@ def format_solution(solution):
     """Adımları, genel çözümü, açık hallerini ve özel çözümü alt alta yazar."""
     restore = solution.ode.names.restore
     sections = [*format_steps(solution.steps), "", "GENEL ÇÖZÜM:"]
-    sections.append(sp.pretty(restore(solution.general)))
+    sections.append(_pretty(restore(solution.general)))
     if solution.explicit:
         sections += ["", "AÇIK HALİ:"]
-        sections += [sp.pretty(restore(equation)) + "\n" for equation in solution.explicit]
+        sections += [_pretty(restore(equation)) + "\n" for equation in solution.explicit]
     if solution.particular is not None:
-        sections += ["", "KOŞULU SAĞLAYAN ÇÖZÜM:", sp.pretty(restore(solution.particular))]
+        sections += ["", "KOŞULU SAĞLAYAN ÇÖZÜM:", _pretty(restore(solution.particular))]
     return "\n".join(sections)
+
+
+def _pretty(equation):
+    # Uzun sonuçlar bölünmesin, pencerede yana kaydırılabiliyor.
+    return sp.pretty(equation, wrap_line=False)
 
 
 def format_failure(error, ode):

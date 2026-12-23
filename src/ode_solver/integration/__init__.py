@@ -8,7 +8,7 @@ from . import claude
 from .explain import describe_method
 from .symbolic import integrate_symbolically
 
-__all__ = ["integrate"]
+__all__ = ["SPECIAL_FUNCTIONS", "integrate"]
 
 TOTAL_TIME_LIMIT = 25  # saniye
 

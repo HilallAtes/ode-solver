@@ -21,7 +21,7 @@ from ..symbols import k, y
 from .conditions import parse_conditions, split_conditions
 from .expression import parse_expression
 from .normalize import normalize, replace_characters
-from .variables import rename_variables
+from .variables import rename_independent, rename_variables
 from .vocabulary import (
     DX,
     DY,
@@ -77,9 +77,14 @@ def parse_equation(text, second_text="", condition_text=""):
     return ode
 
 
-def parse_known_solution(text):
-    """Mertebe indirgemede verilen ``y1`` çözümünü okur; boşsa ``None``."""
-    text = re.sub(r"^\s*y\s*_?\s*1?\s*=", "", normalize(text))
+def parse_known_solution(text, names=None):
+    """Mertebe indirgemede verilen ``y1`` çözümünü okur; boşsa ``None``.
+
+    ``names`` denklemin harfleridir: denklem t ile yazıldıysa y1 de t ile yazılır.
+    """
+    text = re.sub(r"^\s*[A-Za-z]\s*_?\s*1?\s*=", "", normalize(text))
+    if names is not None:
+        text = rename_independent(text, names)
     if not text.strip():
         return None
     solution = parse_expression(text)

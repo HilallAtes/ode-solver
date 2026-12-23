@@ -46,6 +46,13 @@ def rename_variables(text):
     return TOKEN.sub(translate, text), Names(independent, dependent)
 
 
+def rename_independent(text, names):
+    """Yalnız bağımsız değişkeni x'e çevirir: ``t·e^t`` -> ``x·e^x``."""
+    return TOKEN.sub(
+        lambda match: "x" if match.group() == names.independent else match.group(), text
+    )
+
+
 def _detect(text):
     """Bağımsız ve bağımlı değişkenin adını yazımdan çıkarır."""
     match = DERIVATIVE.search(text)

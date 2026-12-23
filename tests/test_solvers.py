@@ -2,6 +2,7 @@
 
 import pytest
 import sympy as sp
+from matplotlib.figure import Figure
 
 from ode_solver import (
     IntegrationError,
@@ -14,6 +15,8 @@ from ode_solver import (
     suitable_methods,
 )
 from ode_solver.numeric import vanishes_numerically
+from ode_solver.plotting import draw_solution
+from ode_solver.report import format_solution
 from ode_solver.solvers.constant_coefficient import as_linear
 from ode_solver.symbols import C, integration_constants, k, x, y
 
@@ -125,8 +128,12 @@ def test_constant_coefficient_solution(text):
 
 @pytest.mark.parametrize("text, known", REDUCTION_OF_ORDER)
 def test_reduction_of_order_solution(text, known):
-    known = parse_known_solution(known)
-    assert_solves_linear(solve(parse_equation(text), Method.REDUCTION_OF_ORDER, known))
+    ode = parse_equation(text)
+    known = parse_known_solution(known, ode.names)
+    solution = solve(ode, Method.REDUCTION_OF_ORDER, known)
+    assert_solves_linear(solution)
+    assert "GENEL ÇÖZÜM:" in format_solution(solution)
+    draw_solution(Figure().add_subplot(), solution)
 
 
 def test_wrong_known_solution_is_rejected():
@@ -180,3 +187,12 @@ def test_first_order_method_rejects_second_order_equation():
 )
 def test_suggests_suitable_methods(text, expected):
     assert set(suitable_methods(parse_equation(text))) == expected
+
+
+def test_known_particular_solution_with_initial_conditions():
+    ode = parse_equation("y'' + (x+1)y' + y = 2x+1, y(0)=1, y'(0)=2")
+    particular = solve(ode, Method.REDUCTION_OF_ORDER, x).particular.rhs
+    residual = ode.apply(particular) - ode.rhs
+    assert abs(sp.N(residual.subs(x, 0.8).doit())) < 1e-9
+    assert particular.subs(x, 0).doit() == 1
+    assert sp.diff(particular, x).subs(x, 0).doit() == 2

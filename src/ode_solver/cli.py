@@ -30,7 +30,9 @@ def _run_equation(method, plot_path):
     ode = parse_equation(input("Denklem (örnek: y' = -y*cosx, y(0) = 1): "))
     known = None
     if method is Method.REDUCTION_OF_ORDER:
-        known = parse_known_solution(input("Bilinen çözüm y₁ (bilmiyorsan boş bırak): "))
+        known = parse_known_solution(
+            input("Bilinen çözüm y₁ (bilmiyorsan boş bırak): "), ode.names
+        )
     try:
         solution = solve(ode, method, known)
     except SolverError as error:

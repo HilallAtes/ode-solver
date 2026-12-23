@@ -1,6 +1,7 @@
 """Sabit katsayılı lineer denklemler: karakteristik kökler ve belirsiz katsayılar."""
 
 from collections import defaultdict
+from dataclasses import replace
 
 import sympy as sp
 from sympy.simplify.fu import TR7, TR8
@@ -20,15 +21,7 @@ def solve_constant_coefficient(ode, steps):
     if any(coefficient.has(x) for coefficient in ode.coefficients):
         raise MethodNotApplicableError("Katsayılar sabit değil, x içeriyor.")
 
-    polynomial = sum(c * D**n for n, c in enumerate(ode.coefficients))
-    steps.append(f"Karakteristik denklem: {polynomial} = 0")
-    factored = sp.factor(polynomial)
-    if factored != polynomial:
-        steps.append(f"Çarpanlarına ayır: {factored} = 0")
-
-    roots = _characteristic_roots(polynomial, steps)
-    steps.append("Kökler: " + ",  ".join(_describe_root(*item) for item in roots.items()))
-
+    roots = _solve_characteristic_equation(ode, steps)
     basis = _homogeneous_basis(roots)
     constants = integration_constants(ode.order)
     general = sum(c * function for c, function in zip(constants, basis, strict=True))
@@ -51,6 +44,26 @@ def as_linear(ode):
 
 
 # --- Homojen kısım ----------------------------------------------------------
+
+
+def homogeneous_basis(ode, steps):
+    """Sabit katsayılı denklemin homojen çözümlerini liste olarak döndürür."""
+    # x^2·y'' + x^2·y = 0 gibi denklemlerde önce baş katsayıya bölünür.
+    coefficients = tuple(sp.simplify(c / ode.coefficients[-1]) for c in ode.coefficients)
+    return _homogeneous_basis(
+        _solve_characteristic_equation(replace(ode, coefficients=coefficients), steps)
+    )
+
+
+def _solve_characteristic_equation(ode, steps):
+    polynomial = sum(c * D**n for n, c in enumerate(ode.coefficients))
+    steps.append(f"Karakteristik denklem: {polynomial} = 0")
+    factored = sp.factor(polynomial)
+    if factored != polynomial:
+        steps.append(f"Çarpanlarına ayır: {factored} = 0")
+    roots = _characteristic_roots(polynomial, steps)
+    steps.append("Kökler: " + ",  ".join(_describe_root(*item) for item in roots.items()))
+    return roots
 
 
 def _characteristic_roots(polynomial, steps):

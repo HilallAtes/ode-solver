@@ -35,12 +35,28 @@ def draw_solution(ax, solution):
 
 def _evaluate(expression, xs, ys=None):
     """İfadeyi ızgarada hesaplar; tanımsız ve karmaşık noktalar NaN olur."""
-    function = sp.lambdify((x, y), expression.subs(k, 1), "numpy")
+    expression = expression.subs(k, 1)
     with np.errstate(all="ignore"):
-        values = function(xs, ys) * np.ones_like(xs)
+        integrals = {
+            integral: sp.Dummy() for integral in expression.atoms(sp.Integral)
+        }
+        areas = [_cumulative_integral(integral, xs) for integral in integrals]
+        function = sp.lambdify((x, y, *integrals.values()), expression.xreplace(integrals), "numpy")
+        values = function(xs, ys, *areas) * np.ones_like(xs)
         if np.iscomplexobj(values):
             values = np.where(np.abs(values.imag) < 1e-9, values.real, np.nan)
         return np.where(np.isfinite(values), values, np.nan)
+
+
+def _cumulative_integral(integral, xs):
+    """Alınamamış integrali eğri boyunca yamuk kuralıyla toplar."""
+    variable, *bounds = integral.limits[0]
+    integrand = sp.lambdify(variable, integral.function.subs(k, 1), "numpy")
+    # Belirsiz integralde başlangıç noktası keyfidir, fark sabitlere katılır.
+    start = float(bounds[0]) if bounds else xs[0]
+    points = np.linspace(start, xs, 400)
+    values = integrand(points) * np.ones_like(points)
+    return np.sum((values[1:] + values[:-1]) / 2 * np.diff(points, axis=0), axis=0)
 
 
 def _absolute_logs(expression):

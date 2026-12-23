@@ -60,8 +60,9 @@ def _is_solution(function, slope, condition):
 
 def _linear(ode, general, steps):
     constants = integration_constants(ode.order)
+    function = _start_integrals_at(general.rhs, ode.conditions[0].point)
     equations = [
-        sp.diff(general.rhs, x, condition.order).subs(x, condition.point) - condition.value
+        sp.diff(function, x, condition.order).subs(x, condition.point).doit() - condition.value
         for condition in ode.conditions
     ]
     if not all(_is_finite(equation) for equation in equations):
@@ -72,7 +73,16 @@ def _linear(ode, general, steps):
     steps.append(
         "Koşullardan " + ",  ".join(f"{c} = {sp.simplify(values[0][c])}" for c in constants)
     )
-    return sp.Eq(y, sp.expand(general.rhs.subs(values[0])))
+    return sp.Eq(y, sp.expand(function.subs(values[0])))
+
+
+def _start_integrals_at(expression, point):
+    """Alınamamış ∫ f dx yerine koşul noktasından başlayan belirli integral yazar."""
+    s = sp.Symbol("s", real=True)
+    return expression.replace(
+        lambda part: isinstance(part, sp.Integral),
+        lambda part: sp.Integral(part.function.subs(x, s), (s, point, x)),
+    )
 
 
 def _tidy(expression):
