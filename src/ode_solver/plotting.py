@@ -33,19 +33,6 @@ def draw_solution(ax, solution):
     ax.grid(alpha=0.3)
 
 
-def draw_exponential_model(ax, model, end):
-    """Artma-azalma ya da sıcaklık problemindeki değeri zamana göre çizer."""
-    times = np.linspace(0, end, 300)
-    initial, rate, ambient = (float(v) for v in (model.initial, model.rate, model.ambient))
-    ax.plot(times, ambient + (initial - ambient) * np.exp(rate * times), color="crimson")
-    if ambient:
-        ax.axhline(ambient, color="gray", linestyle="--", label=f"ortam = {ambient:g}")
-        ax.legend()
-    ax.set_xlabel("t")
-    ax.set_ylabel("T" if ambient else "N")
-    ax.grid(alpha=0.3)
-
-
 def _evaluate(expression, xs, ys=None):
     """İfadeyi ızgarada hesaplar; tanımsız ve karmaşık noktalar NaN olur."""
     function = sp.lambdify((x, y), expression.subs(k, 1), "numpy")

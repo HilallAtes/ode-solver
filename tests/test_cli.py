@@ -21,18 +21,11 @@ def test_prints_solution_and_saves_plot(answer, capsys, tmp_path):
 
 
 @pytest.mark.parametrize(
-    "answers", [("0",), ("99",), ("x",), ("1", "cos("), ("4", "y dx - x dy = 0")]
+    "answers", [("0",), ("8",), ("99",), ("x",), ("1", "cos("), ("4", "y dx - x dy = 0")]
 )
 def test_reports_failure(answer, answers):
     answer(*answers)
     assert cli.run() == 1
-
-
-def test_solves_growth_problem(answer, capsys):
-    answer("8", "20.000 TL", "", "%5", "3", "40.000")
-    assert cli.run() == 0
-    output = capsys.readouterr().out
-    assert "23236" in output and "13.863" in output
 
 
 def test_reduction_of_order_asks_for_known_solution(answer, capsys):

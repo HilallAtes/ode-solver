@@ -1,4 +1,4 @@
-"""Denklem sekmesi: yöntem seçimi, denklem girişi, adımlar ve grafik."""
+"""Ana panel: yöntem seçimi, denklem girişi, adımlar ve grafik."""
 
 import tkinter as tk
 from tkinter import ttk
@@ -38,7 +38,7 @@ ENTRY_LAYOUTS = {
 DEFAULT_LAYOUT = ("Denklem:", None, "Örnek: y' + 3/x y = x^3   ya da   dy/dt = 2t(y^2+9)")
 
 
-class EquationTab(ttk.Frame):
+class EquationPanel(ttk.Frame):
     def __init__(self, parent):
         super().__init__(parent)
         self.method_name = tk.StringVar(value=Method.SEPARABLE.value)

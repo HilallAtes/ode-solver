@@ -1,12 +1,9 @@
 """Terminal arayüzü."""
 
-from .applications import solve_problem
 from .errors import OdeSolverError, SolverError
 from .parsing import parse_equation, parse_known_solution
 from .report import format_failure, format_solution
 from .solvers import Method, solve
-
-PROBLEM_MENU = "Artma-azalma / sıcaklık problemi"
 
 
 def run(plot_path=None):
@@ -15,22 +12,18 @@ def run(plot_path=None):
     Başarılıysa 0, değilse 1 döndürür.
     """
     methods = list(Method)
-    for number, label in enumerate([*(m.value for m in methods), PROBLEM_MENU], start=1):
-        print(f"{number} - {label}")
+    for number, method in enumerate(methods, start=1):
+        print(f"{number} - {method.value}")
     choice = input("Seçim: ").strip()
-    if not choice.isdecimal() or not 1 <= int(choice) <= len(methods) + 1:
+    if not choice.isdecimal() or not 1 <= int(choice) <= len(methods):
         print("Geçersiz seçim.")
         return 1
 
     try:
-        if int(choice) > len(methods):
-            _run_problem()
-        else:
-            return _run_equation(methods[int(choice) - 1], plot_path)
+        return _run_equation(methods[int(choice) - 1], plot_path)
     except OdeSolverError as error:
         print(f"Girdi anlaşılamadı: {error}")
         return 1
-    return 0
 
 
 def _run_equation(method, plot_path):
@@ -47,20 +40,6 @@ def _run_equation(method, plot_path):
     if plot_path:
         _save_plot(solution, plot_path)
     return 0
-
-
-def _run_problem():
-    answers = {
-        "initial": input("Başlangıç değeri (örnek: 20.000): "),
-        "ambient": input("Ortam sıcaklığı (sıcaklık problemi değilse boş bırak): "),
-        "rate": input("k oranı (örnek: %5, bilinmiyorsa boş bırak): "),
-    }
-    if not answers["rate"].strip():
-        answers["known_time"] = input("İkinci ölçümün zamanı: ")
-        answers["known_value"] = input("İkinci ölçümün değeri: ")
-    answers["ask_time"] = input("Hangi andaki değer soruluyor? (yoksa boş): ")
-    answers["ask_value"] = input("Hangi değere ulaşma süresi soruluyor? (yoksa boş): ")
-    print("\n".join(solve_problem(**answers)[1]))
 
 
 def _save_plot(solution, path):

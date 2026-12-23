@@ -19,7 +19,7 @@ Diferansiyel Denklemler dersi için geliştirildi.
 | Mertebe indirgeme | `p(x) y'' + q(x) y' + r(x) y = Q(x)` | Bilinen `y₁` ile `y = y₁ u` |
 
 Başlangıç koşulu verilirse (`y(0) = 1, y'(0) = 2`) koşulu sağlayan çözüm de
-bulunur. Ayrı bir sekme, artma-azalma ve sıcaklık problemlerini çözer.
+bulunur.
 
 ## Kurulum
 
@@ -81,7 +81,6 @@ src/ode_solver/
 ├── integration/    integral alma, doğrulama ve yöntemi açıklama
 ├── gui/            Tkinter penceresi ve tuş takımı
 ├── plotting.py     eğim alanı ve çözüm eğrileri
-├── applications.py artma-azalma ve sıcaklık problemleri
 └── cli.py          terminal arayüzü
 tests/              defterden ve sınav tipi 270'ten fazla soru, girdi ve arayüz testleri
 ```

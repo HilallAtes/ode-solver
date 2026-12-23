@@ -3,7 +3,7 @@ import tkinter as tk
 import pytest
 
 from ode_solver import Method
-from ode_solver.gui.app import App
+from ode_solver.gui.equation_panel import EquationPanel
 
 
 @pytest.fixture
@@ -13,7 +13,7 @@ def app():
     except tk.TclError:
         pytest.skip("ekran yok")
     root.withdraw()
-    yield App(root).equations
+    yield EquationPanel(root)
     root.destroy()
 
 
@@ -77,20 +77,3 @@ def test_second_entry_is_cleared_when_its_meaning_changes(app):
     app.method_name.set(Method.REDUCTION_OF_ORDER.value)
     app.update_entries()
     assert app.second_entry.get() == ""
-
-
-def test_problem_tab(app):
-    problems = app.master.problems
-    values = {
-        "initial": "50", "ambient": "100", "known_time": "5", "known_value": "60",
-        "ask_time": "20", "ask_value": "75",
-    }
-    for name, value in values.items():
-        problems.entries[name].insert(0, value)
-    problems.solve()
-    output = problems.output.get("1.0", tk.END)
-    assert "79.52" in output and "15.531" in output
-
-    problems.clear()
-    problems.solve()
-    assert "Başlangıç değeri" in problems.output.get("1.0", tk.END)
