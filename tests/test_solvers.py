@@ -74,9 +74,7 @@ def test_rejects_equation_of_another_type(method, text):
         solve(parse_equation(text), method)
 
 
-def test_unsolved_integral_is_not_returned_as_an_answer(monkeypatch):
-    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
-    monkeypatch.delenv("ANTHROPIC_AUTH_TOKEN", raising=False)
+def test_unsolved_integral_is_not_returned_as_an_answer():
     with pytest.raises(IntegrationError):
         solve(parse_equation("(x^x + y)dx + x dy = 0"), Method.EXACT)
 

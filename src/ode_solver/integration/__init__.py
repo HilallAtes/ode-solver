@@ -1,10 +1,9 @@
-"""Belirsiz integral alma: önce SymPy, gerekirse isteğe bağlı Claude yedeği."""
+"""Belirsiz integral alma ve kullanılan yöntemi açıklama."""
 
 import sympy as sp
 
 from ..errors import IntegrationError
 from ..timeout import run_with_timeout
-from . import claude
 from .explain import describe_method
 from .symbolic import integrate_symbolically
 
@@ -28,10 +27,6 @@ def integrate(expression, variable, steps):
     result = run_with_timeout(
         lambda: integrate_symbolically(expression, variable), TOTAL_TIME_LIMIT
     )
-
-    if result is None and claude.is_available():
-        steps.append(f"{label}: SymPy alamadı, Claude'a soruluyor.")
-        result = claude.integrate(expression, variable, steps)
     if result is None:
         raise IntegrationError(f"Bu integral hesaplanamadı: {label}")
 
